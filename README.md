@@ -2,7 +2,6 @@
 
 [![npm version](https://img.shields.io/npm/v/devcast-mcp.svg)](https://www.npmjs.com/package/devcast-mcp)
 [![CI](https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml)
-[![Glama MCP Server](https://glama.ai/mcp/servers/TheLeadAgents-official/DevCastMCP/badge)](https://glama.ai/mcp/servers/TheLeadAgents-official/DevCastMCP)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
