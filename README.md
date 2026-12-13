@@ -1,10 +1,16 @@
-# DevCastMCP
+<p align="center">
+  <img src="https://raw.githubusercontent.com/TheLeadAgents-official/DevCastMCP/main/assets/logo.jpg" alt="DevCastMCP Logo" width="96" height="96" />
+</p>
 
-[![npm version](https://img.shields.io/npm/v/devcast-mcp.svg)](https://www.npmjs.com/package/devcast-mcp)
-[![CI](https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml)
-[![Glama MCP Server](https://glama.ai/mcp/servers/TheLeadAgents-official/DevCastMCP/badges/score.svg)](https://glama.ai/mcp/servers/TheLeadAgents-official/DevCastMCP)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
+<h1 align="center">DevCastMCP</h1>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/devcast-mcp"><img src="https://img.shields.io/npm/v/devcast-mcp.svg" alt="npm version" /></a>
+  <a href="https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml"><img src="https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://glama.ai/mcp/servers/TheLeadAgents-official/DevCastMCP"><img src="https://glama.ai/mcp/servers/TheLeadAgents-official/DevCastMCP/badges/score.svg" alt="Glama MCP Server" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg" alt="Node.js >= 20" /></a>
+</p>
 
 Open-source, **Bring Your Own Keys (BYOK)** Model Context Protocol (MCP) server for cross-posting developer updates, release notes, and technical articles across **12 official APIs** (11 completely `$0` free + optional BYOK X) directly from Claude Desktop, Claude Code, Cursor, or any MCP client.
 
