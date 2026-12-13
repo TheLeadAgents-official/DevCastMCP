@@ -1,0 +1,68 @@
+{
+  "name": "devcast-mcp",
+  "version": "0.1.0",
+  "description": "Open-source BYOK Model Context Protocol (MCP) server for cross-posting developer content across 12 official APIs (11 free: Dev.to, Bluesky, Mastodon, LinkedIn, Threads, Discord, Telegram, Slack, GitHub Discussions, WordPress, Ghost + optional X).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "devcast-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheLeadAgents-official/DevCastMCP.git"
+  },
+  "homepage": "https://github.com/TheLeadAgents-official/DevCastMCP#readme",
+  "bugs": {
+    "url": "https://github.com/TheLeadAgents-official/DevCastMCP/issues"
+  },
+  "author": "The Lead Agents Ltd (https://schma.dev)",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "devto",
+    "bluesky",
+    "mastodon",
+    "linkedin",
+    "threads",
+    "discord",
+    "telegram",
+    "slack",
+    "github-discussions",
+    "wordpress",
+    "ghost",
+    "social-media",
+    "developer-marketing",
+    "byok"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "start": "node dist/index.js",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
