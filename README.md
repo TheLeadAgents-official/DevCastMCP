@@ -1,6 +1,11 @@
 # DevCastMCP
 
-Open-source, **Bring Your Own Keys (BYOK)** Model Context Protocol (MCP) server for cross-posting developer updates, release notes, and technical articles across **12 official APIs** (11 completely `$0` free + optional BYOK X) directly from Claude Desktop, Cursor, or any MCP client.
+[![npm version](https://img.shields.io/npm/v/devcast-mcp.svg)](https://www.npmjs.com/package/devcast-mcp)
+[![CI](https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml/badge.svg)](https://github.com/TheLeadAgents-official/DevCastMCP/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
+
+Open-source, **Bring Your Own Keys (BYOK)** Model Context Protocol (MCP) server for cross-posting developer updates, release notes, and technical articles across **12 official APIs** (11 completely `$0` free + optional BYOK X) directly from Claude Desktop, Claude Code, Cursor, or any MCP client.
 
 Built by **The Lead Agents Ltd** — makers of [SCHMA](https://schma.dev), the BYOD-PostgreSQL Headless CMS.
 
@@ -88,3 +93,5 @@ pnpm build
 ## License
 
 MIT © 2026 [The Lead Agents Ltd](https://schma.dev)
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to add a new official-API provider and [SECURITY.md](./SECURITY.md) for security details.
