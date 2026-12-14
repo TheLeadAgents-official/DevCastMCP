@@ -3,16 +3,80 @@ import { z } from "zod";
 import { listPlatforms, previewPost, publishPost } from "./providers/index.js";
 import { platformIdSchema } from "./types.js";
 
+const postInputFields = {
+  platforms: z
+    .array(platformIdSchema)
+    .min(1)
+    .describe(
+      "Target platform IDs to render or publish to (e.g. ['devto', 'bluesky', 'linkedin']). Call list_platforms first to inspect configured platforms and character limits."
+    ),
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100_000)
+    .describe(
+      "Main post body or Markdown article content. Character limits vary by platform (e.g. 280 for X, 300 for Bluesky, 500 for Mastodon/Threads, 3000 for LinkedIn, up to 100k for Dev.to/WordPress/Ghost)."
+    ),
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe(
+      "Optional headline/title for platforms that support titles (Dev.to, Discord, Telegram, Slack, GitHub Discussions, WordPress, Ghost). Ignored on short-form feeds."
+    ),
+  url: z
+    .string()
+    .url()
+    .optional()
+    .describe(
+      "Optional link URL appended to short-form or chat posts (Bluesky, Mastodon, LinkedIn, Threads, Discord, Telegram, Slack, GitHub Discussions, X) if not already present in text."
+    ),
+  canonicalUrl: z
+    .string()
+    .url()
+    .optional()
+    .describe(
+      "Optional original canonical URL for SEO cross-posting on long-form publishing platforms (Dev.to, Ghost)."
+    ),
+  tags: z
+    .array(z.string().trim().min(1).max(30))
+    .max(4)
+    .optional()
+    .describe(
+      "Optional list of up to 4 short lowercase tags (e.g. ['postgres', 'typescript', 'opensource']) for article platforms (Dev.to, Ghost)."
+    ),
+  published: z
+    .boolean()
+    .optional()
+    .describe(
+      "For article platforms that support drafts (Dev.to, WordPress, Ghost): set true to publish immediately, or omit/false to save safely as a draft."
+    ),
+};
+
 export function createDevCastServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   const server = new McpServer({
     name: "devcast-mcp",
     version: "0.1.0",
   });
 
-  server.tool(
+  server.registerTool(
     "list_platforms",
-    "List supported developer & social platforms, whether their official API is free, character limits, and which ones are configured via environment variables.",
-    {},
+    {
+      title: "List Supported Platforms",
+      description:
+        "Inspect all 12 official developer & social platforms supported by DevCastMCP, including free/paid API status, character limits, required environment variable names, and boolean configuration status. Never exposes credential values or makes network calls.",
+      inputSchema: {},
+      annotations: {
+        title: "List Supported Platforms",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
     async () => {
       const platforms = listPlatforms(env);
       return {
@@ -21,17 +85,20 @@ export function createDevCastServer(env: NodeJS.ProcessEnv = process.env): McpSe
     }
   );
 
-  server.tool(
+  server.registerTool(
     "preview_post",
-    "Validate and preview how a post or article renders for each target platform (checks character limits and missing env vars without making network requests).",
     {
-      platforms: z.array(platformIdSchema).min(1),
-      text: z.string().trim().min(1).max(100_000),
-      title: z.string().trim().min(1).max(200).optional(),
-      url: z.string().url().optional(),
-      canonicalUrl: z.string().url().optional(),
-      tags: z.array(z.string().trim().min(1).max(30)).max(4).optional(),
-      published: z.boolean().optional(),
+      title: "Preview and Validate Post",
+      description:
+        "Render and validate a post or Markdown article for one or more target platforms without making any network requests. Returns per-platform character counts, rendered text, configuration readiness, and warnings for character overflows or missing env vars.",
+      inputSchema: postInputFields,
+      annotations: {
+        title: "Preview and Validate Post",
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
     },
     async (args) => {
       const previews = previewPost(args, env);
@@ -41,18 +108,28 @@ export function createDevCastServer(env: NodeJS.ProcessEnv = process.env): McpSe
     }
   );
 
-  server.tool(
+  server.registerTool(
     "publish_post",
-    "Publish a post or article to one or more platforms via their official BYOK APIs. Defaults to dryRun=true so nothing posts until explicitly confirmed with dryRun=false.",
     {
-      platforms: z.array(platformIdSchema).min(1),
-      text: z.string().trim().min(1).max(100_000),
-      title: z.string().trim().min(1).max(200).optional(),
-      url: z.string().url().optional(),
-      canonicalUrl: z.string().url().optional(),
-      tags: z.array(z.string().trim().min(1).max(30)).max(4).optional(),
-      published: z.boolean().optional(),
-      dryRun: z.boolean().default(true),
+      title: "Publish Post to Platforms",
+      description:
+        "Publish a post or article to one or more platforms via their official BYOK APIs. Safe by default: dryRun defaults to true so no network requests are sent until the caller explicitly passes dryRun: false. Always run preview_post or a dryRun first before publishing live.",
+      inputSchema: {
+        ...postInputFields,
+        dryRun: z
+          .boolean()
+          .default(true)
+          .describe(
+            "Safety guard: defaults to true (validates limits without sending network requests). Explicitly pass false only after confirming the preview to publish live."
+          ),
+      },
+      annotations: {
+        title: "Publish Post to Platforms",
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
     },
     async (args) => {
       const results = await publishPost(args, env);
