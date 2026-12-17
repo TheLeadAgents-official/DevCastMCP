@@ -10,8 +10,6 @@ updates:
         patterns:
           - "*"
     ignore:
-      - dependency-name: "zod"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
 
