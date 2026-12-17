@@ -80,7 +80,7 @@ export const githubDiscussionsProvider: SocialProvider = {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-        "User-Agent": "devcast-mcp/0.1.0",
+        "User-Agent": "devcast-mcp/0.1.1",
       },
       body: JSON.stringify({
         query: CREATE_DISCUSSION_MUTATION,

@@ -1,6 +1,6 @@
 {
   "name": "devcast-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Open-source BYOK Model Context Protocol (MCP) server for cross-posting developer content across 12 official APIs (11 free: Dev.to, Bluesky, Mastodon, LinkedIn, Threads, Discord, Telegram, Slack, GitHub Discussions, WordPress, Ghost + optional X).",
   "type": "module",
   "main": "./dist/index.js",

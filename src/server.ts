@@ -59,7 +59,7 @@ const postInputFields = {
 export function createDevCastServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   const server = new McpServer({
     name: "devcast-mcp",
-    version: "0.1.0",
+    version: "0.1.1",
   });
 
   server.registerTool(

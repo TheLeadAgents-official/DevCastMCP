@@ -2,7 +2,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { printCliHelp, runAuthCommand } from "./cli/auth.js";
 import { createDevCastServer } from "./server.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
