@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, createSecretKey } from "node:crypto";
 import { z } from "zod";
 import type {
   PlatformPublishRequest,
@@ -28,14 +28,15 @@ function base64Url(input: Buffer | string): string {
 function createGhostAdminJwt(adminApiKey: string): string | null {
   const parts = adminApiKey.split(":");
   if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
-  const [id, secretHex] = parts;
-  if (!/^[0-9a-fA-F]+$/.test(secretHex) || secretHex.length % 2 !== 0) return null;
+  const [keyId, hmacKeyHex] = parts;
+  if (!/^[0-9a-fA-F]+$/.test(hmacKeyHex) || hmacKeyHex.length % 2 !== 0) return null;
 
   const now = Math.floor(Date.now() / 1000);
-  const header = base64Url(JSON.stringify({ alg: "HS256", typ: "JWT", kid: id }));
+  const header = base64Url(JSON.stringify({ alg: "HS256", typ: "JWT", kid: keyId }));
   const payload = base64Url(JSON.stringify({ iat: now, exp: now + 300, aud: "/admin/" }));
+  const signingKey = createSecretKey(Buffer.from(hmacKeyHex, "hex"));
   const signature = base64Url(
-    createHmac("sha256", Buffer.from(secretHex, "hex"))
+    createHmac("sha256", signingKey)
       .update(`${header}.${payload}`)
       .digest()
   );
