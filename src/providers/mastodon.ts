@@ -4,6 +4,8 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
+import { countMastodon } from "../text.js";
 
 const mastodonResponseSchema = z.object({
   id: z.string(),
@@ -31,6 +33,8 @@ export const mastodonProvider: SocialProvider = {
   formatText(req) {
     return appendUrlIfPresent(req);
   },
+
+  countText: countMastodon,
 
   async publish(req, env, fetchImpl = fetch): Promise<PlatformPublishResult> {
     const instanceUrl = env.MASTODON_INSTANCE_URL?.trim().replace(/\/+$/, "");
@@ -62,7 +66,7 @@ export const mastodonProvider: SocialProvider = {
         platform: "mastodon",
         ok: false,
         dryRun: false,
-        error: `Mastodon API returned HTTP ${res.status}`,
+        error: await describeHttpError("Mastodon API", res),
       };
     }
 

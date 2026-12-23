@@ -4,6 +4,7 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
 
 const threadsIdSchema = z.object({
   id: z.string().min(1),
@@ -64,7 +65,7 @@ export const threadsProvider: SocialProvider = {
         platform: "threads",
         ok: false,
         dryRun: false,
-        error: `Threads container creation returned HTTP ${createRes.status}`,
+        error: await describeHttpError("Threads container creation", createRes),
       };
     }
 
@@ -98,7 +99,7 @@ export const threadsProvider: SocialProvider = {
         platform: "threads",
         ok: false,
         dryRun: false,
-        error: `Threads publish returned HTTP ${publishRes.status}`,
+        error: await describeHttpError("Threads publish", publishRes),
       };
     }
 

@@ -3,6 +3,7 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
 
 function formatSlackText(req: PlatformPublishRequest): string {
   const parts: string[] = [];
@@ -52,7 +53,7 @@ export const slackProvider: SocialProvider = {
         platform: "slack",
         ok: false,
         dryRun: false,
-        error: `Slack webhook returned HTTP ${res.status}`,
+        error: await describeHttpError("Slack webhook", res),
       };
     }
 

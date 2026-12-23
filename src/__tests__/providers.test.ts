@@ -51,11 +51,26 @@ describe("DevCastMCP provider registry & tools", () => {
         text: "Hello developers from DevCastMCP!",
         dryRun: true,
       },
-      {},
+      {
+        DEVTO_API_KEY: "k",
+        DISCORD_WEBHOOK_URL: "k",
+        TELEGRAM_BOT_TOKEN: "k",
+        TELEGRAM_CHAT_ID: "k",
+        SLACK_WEBHOOK_URL: "k",
+        GITHUB_TOKEN: "k",
+        GITHUB_DISCUSSION_REPO_ID: "k",
+        GITHUB_DISCUSSION_CATEGORY_ID: "k",
+        WORDPRESS_SITE_URL: "k",
+        WORDPRESS_USERNAME: "k",
+        WORDPRESS_APP_PASSWORD: "k",
+        GHOST_API_URL: "k",
+        GHOST_ADMIN_API_KEY: "k",
+      },
       fetchMock
     );
 
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(results).toHaveLength(7);
     expect(results.every((r) => r.ok && r.dryRun)).toBe(true);
   });
 

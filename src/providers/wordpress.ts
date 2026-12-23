@@ -4,6 +4,8 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
+import { markdownToHtml } from "../text.js";
 
 const wpResponseSchema = z.object({
   id: z.number(),
@@ -17,7 +19,7 @@ export const wordpressProvider: SocialProvider = {
   maxChars: 100_000,
   supportsTitle: true,
   requiredEnv: ["WORDPRESS_SITE_URL", "WORDPRESS_USERNAME", "WORDPRESS_APP_PASSWORD"],
-  notes: "Free built-in WordPress REST API using Application Passwords (draft by default unless published=true).",
+  notes: "Free built-in WordPress REST API using Application Passwords. Markdown is converted to HTML (draft by default unless published=true).",
 
   isConfigured(env) {
     return Boolean(
@@ -56,7 +58,7 @@ export const wordpressProvider: SocialProvider = {
       },
       body: JSON.stringify({
         title,
-        content: req.text,
+        content: markdownToHtml(req.text),
         status: req.published ? "publish" : "draft",
       }),
       signal: AbortSignal.timeout(12_000),
@@ -67,7 +69,7 @@ export const wordpressProvider: SocialProvider = {
         platform: "wordpress",
         ok: false,
         dryRun: false,
-        error: `WordPress API returned HTTP ${res.status}`,
+        error: await describeHttpError("WordPress API", res),
       };
     }
 

@@ -4,6 +4,7 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
 
 const devtoResponseSchema = z.object({
   id: z.number(),
@@ -59,7 +60,7 @@ export const devtoProvider: SocialProvider = {
         platform: "devto",
         ok: false,
         dryRun: false,
-        error: `Dev.to API returned HTTP ${res.status}`,
+        error: await describeHttpError("Dev.to API", res),
       };
     }
 

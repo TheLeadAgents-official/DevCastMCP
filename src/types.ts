@@ -76,11 +76,15 @@ export interface SocialProvider {
   readonly name: string;
   readonly freeApi: boolean;
   readonly maxChars: number;
+  /** Extra UTF-8 size limit, for platforms that have one besides maxChars. */
+  readonly maxBytes?: number;
   readonly supportsTitle: boolean;
   readonly requiredEnv: readonly string[];
   readonly notes: string;
   isConfigured(env: NodeJS.ProcessEnv): boolean;
   formatText(req: PlatformPublishRequest): string;
+  /** Counts text the way the platform does. Defaults to string length. */
+  countText?(text: string): number;
   publish(
     req: PlatformPublishRequest,
     env: NodeJS.ProcessEnv,

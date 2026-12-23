@@ -3,6 +3,7 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
 
 function formatDiscordContent(req: PlatformPublishRequest): string {
   const parts: string[] = [];
@@ -44,7 +45,11 @@ export const discordProvider: SocialProvider = {
     const res = await fetchImpl(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: this.formatText(req) }),
+      body: JSON.stringify({
+        content: this.formatText(req),
+        // Leaves out "everyone", so generated text can never ping a whole server.
+        allowed_mentions: { parse: ["users", "roles"] },
+      }),
       signal: AbortSignal.timeout(10_000),
     });
 
@@ -53,7 +58,7 @@ export const discordProvider: SocialProvider = {
         platform: "discord",
         ok: false,
         dryRun: false,
-        error: `Discord webhook returned HTTP ${res.status}`,
+        error: await describeHttpError("Discord webhook", res),
       };
     }
 
