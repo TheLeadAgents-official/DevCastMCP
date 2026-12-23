@@ -22,21 +22,23 @@ const ENV: NodeJS.ProcessEnv = {
   X_ACCESS_TOKEN: "k-x",
 };
 
+function successResponse(url: string): Response {
+  const { hostname, pathname } = new URL(url);
+  if (pathname.endsWith("createSession")) {
+    return Response.json({ accessJwt: "jwt", did: "did:plc:123" });
+  }
+  if (pathname.endsWith("createRecord")) {
+    return Response.json({ uri: "at://did:plc:123/app.bsky.feed.post/abc" });
+  }
+  if (hostname === "api.x.com") return Response.json({ data: { id: "1" } });
+  if (hostname === "blog.example.com") return Response.json({ id: 1 });
+  return Response.json({ id: "1" });
+}
+
 /** Publishes live against a stub and returns the results with every JSON body that was sent. */
 async function publish(
   input: Omit<PublishInput, "dryRun">,
-  respond: (url: string) => Response = (url) =>
-    Response.json(
-      url.includes("createSession")
-        ? { accessJwt: "jwt", did: "did:plc:123" }
-        : url.includes("createRecord")
-          ? { uri: "at://did:plc:123/app.bsky.feed.post/abc" }
-          : url.includes("api.x.com")
-            ? { data: { id: "1" } }
-            : url.includes("wp-json")
-              ? { id: 1 }
-              : { id: "1" }
-    )
+  respond: (url: string) => Response = successResponse
 ) {
   const bodies: any[] = [];
   const results = await publishPost({ ...input, dryRun: false }, ENV, async (url, init) => {
@@ -147,6 +149,13 @@ describe("character counting", () => {
     expect(count("x", "👨‍👩‍👧👾🙋🏽").charCount).toBe(6);
     expect(count("x", "schma.dev is live").charCount).toBe(31);
     expect(count("x", "node.js v1.2.3").charCount).toBe(14);
+  });
+
+  it("stays fast when a link is followed by a very long run of punctuation", () => {
+    const text = `https://e.com/a_(b)${")".repeat(90_000)}`;
+    const started = performance.now();
+    expect(count("x", text).charCount).toBe(23 + 90_000);
+    expect(performance.now() - started).toBeLessThan(2_000);
   });
 
   it("counts Mastodon links as 23 and skips the domain of a mention", () => {

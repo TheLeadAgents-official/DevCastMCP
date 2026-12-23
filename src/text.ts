@@ -12,13 +12,16 @@ export interface UrlMatch {
 export function findUrls(text: string): UrlMatch[] {
   const matches: UrlMatch[] = [];
   for (const match of text.matchAll(/https?:\/\/[^\s<>"]+/gi)) {
-    let url = match[0];
-    for (;;) {
-      const last = url.at(-1) ?? "";
-      const unbalancedParen = last === ")" && url.split(")").length > url.split("(").length;
-      if (!unbalancedParen && !/[.,;:!?'*\]}]/.test(last)) break;
-      url = url.slice(0, -1);
+    const raw = match[0];
+    // Counted once and updated below, so a long run of punctuation stays fast.
+    let extraClosing = raw.split(")").length - raw.split("(").length;
+    let length = raw.length;
+    for (; length > 0; length--) {
+      const last = raw.charAt(length - 1);
+      if (last === ")" && extraClosing > 0) extraClosing--;
+      else if (!/[.,;:!?'*\]}]/.test(last)) break;
     }
+    const url = raw.slice(0, length);
     if (URL.canParse(url)) {
       matches.push({ start: match.index, end: match.index + url.length, url });
     }
@@ -93,7 +96,7 @@ const escapeLittleText = (text: string): string => text.replace(/[\\|{}@[\]()<>#
 
 // Deliberate LinkedIn mentions, and hashtags that contain at least one letter.
 const LINKEDIN_MARKUP =
-  /@\[([^\]\n]+)\]\((urn:li:(?:person|organization):[\w-]+)\)|(?<=^|[\s(])#(?=[\p{N}_]*\p{L})([\p{L}\p{M}\p{N}_]+)/gu;
+  /@\[([^\]\n]{1,300})\]\((urn:li:(?:person|organization):[\w-]+)\)|(?<=^|[\s(])#(?=[\p{N}_]*\p{L})([\p{L}\p{M}\p{N}_]+)/gu;
 
 /**
  * Escapes text for LinkedIn's "little text format", where unescaped reserved characters
