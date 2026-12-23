@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { previewPost, publishPost } from "../providers/index.js";
+import { findUrls } from "../text.js";
 import type { PlatformId, PublishInput } from "../types.js";
 import { VERSION } from "../version.js";
 
@@ -154,7 +155,7 @@ describe("character counting", () => {
   it("stays fast when a link is followed by a very long run of punctuation", () => {
     const text = `https://e.com/a_(b)${")".repeat(90_000)}`;
     const started = performance.now();
-    expect(count("x", text).charCount).toBe(23 + 90_000);
+    expect(findUrls(text).map((match) => match.url)).toEqual(["https://e.com/a_(b)"]);
     expect(performance.now() - started).toBeLessThan(2_000);
   });
 
