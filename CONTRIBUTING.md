@@ -7,7 +7,7 @@ Thanks for considering a contribution to **DevCastMCP**!
 1. **Official APIs Only:** Every provider must use a documented, compliant official API—no scraping, headless browser automation, or reverse-engineered private endpoints.
 2. **BYOK & Local-First:** Credentials stay in the user's local environment variables. Never log secrets or send telemetry.
 3. **Safe by Default:** `publish_post` always defaults to `dryRun: true`.
-4. **Minimal Dependencies:** Prefer Node 20 built-ins (`fetch`, `node:crypto`, `node:http`) plus `zod` and `@modelcontextprotocol/sdk`.
+4. **Minimal Dependencies:** Prefer Node 20 built-ins (`fetch`, `node:crypto`, `node:http`) plus `zod`, `marked` and `@modelcontextprotocol/sdk`.
 
 ## Local Setup
 

@@ -3,6 +3,8 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
+import { toLinkedInLittleText } from "../text.js";
 
 function appendUrlIfPresent(req: PlatformPublishRequest): string {
   if (!req.url || req.text.includes(req.url)) return req.text;
@@ -50,7 +52,7 @@ export const linkedinProvider: SocialProvider = {
       },
       body: JSON.stringify({
         author,
-        commentary: this.formatText(req),
+        commentary: toLinkedInLittleText(this.formatText(req)),
         visibility: "PUBLIC",
         distribution: {
           feedDistribution: "MAIN_FEED",
@@ -68,7 +70,7 @@ export const linkedinProvider: SocialProvider = {
         platform: "linkedin",
         ok: false,
         dryRun: false,
-        error: `LinkedIn API returned HTTP ${res.status}`,
+        error: await describeHttpError("LinkedIn API", res),
       };
     }
 

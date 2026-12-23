@@ -4,6 +4,8 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
+import { VERSION } from "../version.js";
 
 const githubDiscussionSchema = z.object({
   data: z
@@ -80,7 +82,7 @@ export const githubDiscussionsProvider: SocialProvider = {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
-        "User-Agent": "devcast-mcp/0.1.1",
+        "User-Agent": `devcast-mcp/${VERSION}`,
       },
       body: JSON.stringify({
         query: CREATE_DISCUSSION_MUTATION,
@@ -99,7 +101,7 @@ export const githubDiscussionsProvider: SocialProvider = {
         platform: "github-discussions",
         ok: false,
         dryRun: false,
-        error: `GitHub GraphQL returned HTTP ${res.status}`,
+        error: await describeHttpError("GitHub GraphQL", res),
       };
     }
 

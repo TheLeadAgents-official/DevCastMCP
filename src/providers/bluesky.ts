@@ -4,6 +4,8 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
+import { countGraphemes, findUrls } from "../text.js";
 
 const sessionSchema = z.object({
   accessJwt: z.string().min(1),
@@ -20,11 +22,34 @@ function appendUrlIfPresent(req: PlatformPublishRequest): string {
   return `${req.text}\n\n${req.url}`;
 }
 
+// Bluesky shows links and hashtags as plain text unless the post says where they are,
+// measured in UTF-8 bytes.
+function buildFacets(text: string) {
+  const byteOffset = (index: number) => Buffer.byteLength(text.slice(0, index), "utf8");
+  const facet = (start: number, end: number, feature: Record<string, string>) => ({
+    index: { byteStart: byteOffset(start), byteEnd: byteOffset(end) },
+    features: [feature],
+  });
+
+  const links = findUrls(text).map(({ start, end, url }) =>
+    facet(start, end, { $type: "app.bsky.richtext.facet#link", uri: url })
+  );
+  const tags = [...text.matchAll(/(?<=^|\s)#(?=[\p{N}_]*\p{L})([\p{L}\p{M}\p{N}_]{1,64})(?![\p{L}\p{M}\p{N}_])/gu)].map(
+    (match) =>
+      facet(match.index, match.index + match[0].length, {
+        $type: "app.bsky.richtext.facet#tag",
+        tag: match[1] ?? "",
+      })
+  );
+  return [...links, ...tags];
+}
+
 export const blueskyProvider: SocialProvider = {
   id: "bluesky",
   name: "Bluesky (AT Protocol)",
   freeApi: true,
   maxChars: 300,
+  maxBytes: 3000,
   supportsTitle: false,
   requiredEnv: ["BLUESKY_IDENTIFIER", "BLUESKY_APP_PASSWORD"],
   notes: "Free open API via Bluesky App Password (no developer fees or review).",
@@ -36,6 +61,8 @@ export const blueskyProvider: SocialProvider = {
   formatText(req) {
     return appendUrlIfPresent(req);
   },
+
+  countText: countGraphemes,
 
   async publish(req, env, fetchImpl = fetch): Promise<PlatformPublishResult> {
     const identifier = env.BLUESKY_IDENTIFIER?.trim();
@@ -63,7 +90,7 @@ export const blueskyProvider: SocialProvider = {
         platform: "bluesky",
         ok: false,
         dryRun: false,
-        error: `Bluesky auth returned HTTP ${sessionRes.status}`,
+        error: await describeHttpError("Bluesky auth", sessionRes),
       };
     }
 
@@ -77,6 +104,8 @@ export const blueskyProvider: SocialProvider = {
       };
     }
 
+    const text = this.formatText(req);
+    const facets = buildFacets(text);
     const postRes = await fetchImpl(`${serviceUrl}/xrpc/com.atproto.repo.createRecord`, {
       method: "POST",
       headers: {
@@ -88,7 +117,8 @@ export const blueskyProvider: SocialProvider = {
         collection: "app.bsky.feed.post",
         record: {
           $type: "app.bsky.feed.post",
-          text: this.formatText(req),
+          text,
+          ...(facets.length > 0 ? { facets } : {}),
           createdAt: new Date().toISOString(),
         },
       }),
@@ -100,7 +130,7 @@ export const blueskyProvider: SocialProvider = {
         platform: "bluesky",
         ok: false,
         dryRun: false,
-        error: `Bluesky post returned HTTP ${postRes.status}`,
+        error: await describeHttpError("Bluesky post", postRes),
       };
     }
 

@@ -70,7 +70,13 @@ describe("DevCastMCP MCP server tool contracts", () => {
   });
 
   it("publish_post defaults to dryRun=true when omitted", async () => {
-    const mcp = await connectServer({});
+    const mcp = await connectServer({
+      DEVTO_API_KEY: "k",
+      BLUESKY_IDENTIFIER: "k",
+      BLUESKY_APP_PASSWORD: "k",
+      MASTODON_INSTANCE_URL: "k",
+      MASTODON_ACCESS_TOKEN: "k",
+    });
     const res = await mcp.callTool({
       name: "publish_post",
       arguments: {

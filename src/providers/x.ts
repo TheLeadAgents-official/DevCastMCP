@@ -4,6 +4,8 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
+import { countX } from "../text.js";
 
 const xResponseSchema = z.object({
   data: z.object({
@@ -33,6 +35,8 @@ export const xProvider: SocialProvider = {
     return appendUrlIfPresent(req);
   },
 
+  countText: countX,
+
   async publish(req, env, fetchImpl = fetch): Promise<PlatformPublishResult> {
     const token = env.X_ACCESS_TOKEN?.trim();
     if (!token) {
@@ -61,7 +65,7 @@ export const xProvider: SocialProvider = {
         platform: "x",
         ok: false,
         dryRun: false,
-        error: `X API returned HTTP ${res.status}`,
+        error: await describeHttpError("X API", res),
       };
     }
 

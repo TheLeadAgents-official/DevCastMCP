@@ -5,6 +5,7 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
 
 const ghostResponseSchema = z.object({
   posts: z
@@ -127,7 +128,7 @@ export const ghostProvider: SocialProvider = {
         platform: "ghost",
         ok: false,
         dryRun: false,
-        error: `Ghost Admin API returned HTTP ${res.status}`,
+        error: await describeHttpError("Ghost Admin API", res),
       };
     }
 

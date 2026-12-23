@@ -18,6 +18,7 @@ import { telegramProvider } from "./telegram.js";
 import { threadsProvider } from "./threads.js";
 import { wordpressProvider } from "./wordpress.js";
 import { xProvider } from "./x.js";
+import { redactSecrets } from "../errors.js";
 
 export const PROVIDERS: Record<PlatformId, SocialProvider> = {
   devto: devtoProvider,
@@ -47,31 +48,48 @@ export function listPlatforms(env: NodeJS.ProcessEnv = process.env): PlatformCap
   }));
 }
 
+function missingEnv(provider: SocialProvider, env: NodeJS.ProcessEnv): string[] {
+  return provider.requiredEnv.filter((name) => !env[name]?.trim());
+}
+
+function measure(provider: SocialProvider, rendered: string) {
+  const charCount = provider.countText?.(rendered) ?? rendered.length;
+  const byteCount = Buffer.byteLength(rendered, "utf8");
+  const problems: string[] = [];
+  if (charCount > provider.maxChars) {
+    problems.push(
+      `Exceeds ${provider.name} limit (${charCount}/${provider.maxChars} chars)`
+    );
+  }
+  if (provider.maxBytes !== undefined && byteCount > provider.maxBytes) {
+    problems.push(`Exceeds ${provider.name} size limit (${byteCount}/${provider.maxBytes} bytes)`);
+  }
+  return { charCount, problems };
+}
+
 export function previewPost(
   input: Omit<PublishInput, "dryRun">,
   env: NodeJS.ProcessEnv = process.env
 ): PlatformPreview[] {
-  return input.platforms.map((platformId) => {
+  return [...new Set(input.platforms)].map((platformId) => {
     const provider = PROVIDERS[platformId];
     const renderedText = provider.formatText(input);
-    const charCount = renderedText.length;
-    const configured = provider.isConfigured(env);
+    const { charCount, problems } = measure(provider, renderedText);
+    const missing = missingEnv(provider, env);
     const warnings: string[] = [];
 
-    if (!configured) {
-      warnings.push(`Missing env vars: ${provider.requiredEnv.join(", ")}`);
+    if (missing.length > 0) {
+      warnings.push(`Missing env vars: ${missing.join(", ")}`);
     }
-    if (charCount > provider.maxChars) {
-      warnings.push(`Exceeds ${provider.name} limit (${charCount}/${provider.maxChars} chars)`);
-    }
+    warnings.push(...problems);
     if (!provider.freeApi) {
       warnings.push("Requires paid API credits on this platform.");
     }
 
     return {
       platform: platformId,
-      configured,
-      valid: charCount <= provider.maxChars,
+      configured: missing.length === 0,
+      valid: problems.length === 0,
       charCount,
       maxChars: provider.maxChars,
       renderedText,
@@ -87,16 +105,19 @@ export async function publishPost(
 ): Promise<PlatformPublishResult[]> {
   const results: PlatformPublishResult[] = [];
 
-  for (const platformId of input.platforms) {
+  // A repeated platform ID must never post twice.
+  for (const platformId of new Set(input.platforms)) {
     const provider = PROVIDERS[platformId];
-    const rendered = provider.formatText(input);
+    const { problems } = measure(provider, provider.formatText(input));
+    const missing = missingEnv(provider, env);
+    if (missing.length > 0) problems.unshift(`Missing env vars: ${missing.join(", ")}`);
 
-    if (rendered.length > provider.maxChars) {
+    if (problems.length > 0) {
       results.push({
         platform: platformId,
         ok: false,
         dryRun: input.dryRun,
-        error: `Content exceeds ${provider.maxChars} character limit (${rendered.length} chars).`,
+        error: problems.join("; "),
       });
       continue;
     }
@@ -110,17 +131,21 @@ export async function publishPost(
       continue;
     }
 
+    let outcome: PlatformPublishResult;
     try {
-      const outcome = await provider.publish(input, env, fetchImpl);
-      results.push(outcome);
+      outcome = await provider.publish(input, env, fetchImpl);
     } catch (err) {
-      results.push({
+      outcome = {
         platform: platformId,
         ok: false,
         dryRun: false,
         error: err instanceof Error ? err.message : "Publish failed",
-      });
+      };
     }
+    if (outcome.error) {
+      outcome.error = redactSecrets(outcome.error, provider.requiredEnv, env);
+    }
+    results.push(outcome);
   }
 
   return results;

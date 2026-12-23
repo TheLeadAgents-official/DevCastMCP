@@ -31,9 +31,11 @@ Built by **The Lead Agents Ltd** — makers of [SCHMA](https://schma.dev), the B
 | **Telegram** | `telegram` | Yes (`$0`) | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | 4,096 chars |
 | **Slack** | `slack` | Yes (`$0`) | `SLACK_WEBHOOK_URL` | 40,000 chars |
 | **GitHub Discussions** | `github-discussions` | Yes (`$0`) | `GITHUB_TOKEN`, `GITHUB_DISCUSSION_REPO_ID`, `GITHUB_DISCUSSION_CATEGORY_ID` | 65,536 chars |
-| **WordPress** | `wordpress` | Yes (`$0`) | `WORDPRESS_SITE_URL`, `WORDPRESS_USERNAME`, `WORDPRESS_APP_PASSWORD` | 100k chars |
+| **WordPress** | `wordpress` | Yes (`$0`) | `WORDPRESS_SITE_URL`, `WORDPRESS_USERNAME`, `WORDPRESS_APP_PASSWORD` | 100k chars (Markdown, sent as HTML) |
 | **Ghost** | `ghost` | Yes (`$0`) | `GHOST_API_URL`, `GHOST_ADMIN_API_KEY` | 100k chars (Markdown) |
 | **X / Twitter** | `x` | Paid (X developer credits) | `X_ACCESS_TOKEN` | 280 chars |
+
+Lengths are counted the way each platform counts them: links are 23 characters on X and Mastodon, emoji are 2 on X, and Bluesky and Mastodon count visible characters.
 
 > **Why HN, Reddit, Substack, Medium, Hashnode, and Product Hunt aren't bundled:** Hacker News and Substack APIs are read-only; Reddit ended self-service API access; Medium deprecated its publishing API; Hashnode gates API publishing behind Pro; Product Hunt restricts write mutations. DevCastMCP only uses documented, compliant official APIs.
 
@@ -45,7 +47,7 @@ Built by **The Lead Agents Ltd** — makers of [SCHMA](https://schma.dev), the B
 
 1. **`list_platforms`** — Lists all 12 platforms, free/paid API status, character limits, and which ones are configured in your environment (never exposes secret values).
 2. **`preview_post`** — Renders and validates a post or article against each platform's character limits and required env vars without making network calls.
-3. **`publish_post`** — Publishes to one or more platforms. **Defaults to `dryRun: true`** so nothing posts until you explicitly pass `dryRun: false`.
+3. **`publish_post`** — Publishes to one or more platforms. **Defaults to `dryRun: true`** so nothing posts until you explicitly pass `dryRun: false`. A dry run reports `ok: false` for any platform that is over its limit or missing env vars. Discord posts never ping `@everyone` or `@here`.
 
 ---
 

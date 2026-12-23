@@ -4,6 +4,7 @@ import type {
   PlatformPublishResult,
   SocialProvider,
 } from "../types.js";
+import { describeHttpError } from "../errors.js";
 
 const telegramResponseSchema = z.object({
   ok: z.boolean(),
@@ -66,7 +67,7 @@ export const telegramProvider: SocialProvider = {
         platform: "telegram",
         ok: false,
         dryRun: false,
-        error: `Telegram Bot API returned HTTP ${res.status}`,
+        error: await describeHttpError("Telegram Bot API", res),
       };
     }
 

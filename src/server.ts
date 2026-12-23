@@ -2,13 +2,14 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { listPlatforms, previewPost, publishPost } from "./providers/index.js";
 import { platformIdSchema } from "./types.js";
+import { VERSION } from "./version.js";
 
 const postInputFields = {
   platforms: z
     .array(platformIdSchema)
     .min(1)
     .describe(
-      "Target platform IDs to render or publish to (e.g. ['devto', 'bluesky', 'linkedin']). Call list_platforms first to inspect configured platforms and character limits."
+      "Target platform IDs to render or publish to (e.g. ['devto', 'bluesky', 'linkedin']). Repeated IDs are posted to once. Call list_platforms first to inspect configured platforms and character limits."
     ),
   text: z
     .string()
@@ -59,7 +60,7 @@ const postInputFields = {
 export function createDevCastServer(env: NodeJS.ProcessEnv = process.env): McpServer {
   const server = new McpServer({
     name: "devcast-mcp",
-    version: "0.1.1",
+    version: VERSION,
   });
 
   server.registerTool(
@@ -113,14 +114,14 @@ export function createDevCastServer(env: NodeJS.ProcessEnv = process.env): McpSe
     {
       title: "Publish Post to Platforms",
       description:
-        "Publish a post or article to one or more platforms via their official BYOK APIs. Safe by default: dryRun defaults to true so no network requests are sent until the caller explicitly passes dryRun: false. Always run preview_post or a dryRun first before publishing live.",
+        "Publish a post or article to one or more platforms via their official BYOK APIs. Safe by default: dryRun defaults to true so no network requests are sent until the caller explicitly passes dryRun: false. A dry run returns ok: false for any platform that is over its limit or missing env vars. Always run preview_post or a dryRun first before publishing live.",
       inputSchema: {
         ...postInputFields,
         dryRun: z
           .boolean()
           .default(true)
           .describe(
-            "Safety guard: defaults to true (validates limits without sending network requests). Explicitly pass false only after confirming the preview to publish live."
+            "Safety guard: defaults to true (validates limits and required env vars without sending network requests). Explicitly pass false only after confirming the preview to publish live."
           ),
       },
       annotations: {
